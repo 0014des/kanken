@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>漢検 実力調査テスト（1級〜10級）</title>
+<style>
+  :root{
+    --bg:#0f172a;          /* slate-900 */
+    --panel:#111827ee;     /* gray-900 */
+    --muted:#94a3b8;       /* slate-400 */
+    --text:#e5e7eb;        /* gray-200 */
+    --brand:#22d3ee;       /* cyan-400 */
+    --accent:#a78bfa;      /* violet-400 */
+    --ok:#34d399;          /* emerald-400 */
+    --bad:#f87171;         /* red-400 */
+    --border:#334155;      /* slate-700 */
+    --chip:#0b1224;        /* darker chip */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(1200px 800px at 80% -10%,#1f2937 0%,#0b1020 40%,#060913 100%);
+    color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Meiryo,Helvetica,Arial,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .app{width:min(980px,100%);display:grid;gap:14px}
+  header{
+    display:flex;gap:12px;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,#0c1326, #0a1122);
+    border:1px solid var(--border);border-radius:14px;padding:14px 16px;
+    position:sticky;top:10px;backdrop-filter: blur(8px);
+  }
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{
+    width:42px;height:42px;border-radius:10px;
+    background:conic-gradient(from 210deg at 50% 50%, var(--brand), var(--accent), var(--brand));
+    box-shadow:0 0 0 3px #0007 inset, 0 8px 24px #0008;
+  }
+  h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.02em}
+  .sub{font-size:12px;color:var(--muted)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button,select,input[type="number"]{
+    border:1px solid var(--border);background:#0a0f1e;color:var(--text);
+    padding:10px 12px;border-radius:10px;font-weight:600;letter-spacing:.02em;
+  }
+  button:hover{border-color:#3b82f6}
+  button.primary{background:linear-gradient(180deg,#0ea5b9,#0891b2);border-color:#06b6d4}
+  button.ghost{background:#0a0f1e}
+  button.icon{padding:8px 10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    padding:6px 10px;border-radius:999px;border:1px solid var(--border);
+    background:var(--chip);color:var(--muted);font-size:12px
+  }
+  .card{
+    background:linear-gradient(180deg,#0a1022,#0a0f20 70%);
+    border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 10px 30px #0006
+  }
+  .grid{display:grid;gap:12px}
+  .levels{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px
+  }
+  .level{
+    padding:12px;border:1px solid var(--border);border-radius:12px;background:#0b1224;cursor:pointer;
+    text-align:center;transition:.15s transform,.15s border-color;
+  }
+  .level:hover{transform:translateY(-2px);border-color:#475569}
+  .level.active{outline:2px solid var(--brand);border-color:var(--brand);background:#06101a}
+  .muted{color:var(--muted)}
+  .question{
+    display:grid;gap:12px
+  }
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .qtitle{font-weight:700}
+  .qno{font-size:12px;color:var(--muted)}
+  .qbody{font-size:20px;line-height:1.6}
+  .choices{display:grid;gap:8px}
+  .choice{
+    display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);
+    border-radius:10px;background:#0b1224;cursor:pointer;transition:.12s;
+  }
+  .choice input{margin:0}
+  .choice.correct{border-color:var(--ok)}
+  .choice.wrong{border-color:var(--bad)}
+  .kbd{
+    border:1px solid var(--border);padding:2px 6px;border-radius:6px;background:#0a0f1e;font-size:12px
+  }
+  .footer{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px
+  }
+  .meter{
+    height:10px;background:#0b1224;border:1px solid var(--border);border-radius:999px;overflow:hidden
+  }
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent))}
+  .pill{padding:6px 10px;border-radius:999px;background:#071022;border:1px solid var(--border);font-size:12px}
+  .result{
+    display:grid;gap:10px
+  }
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{border-bottom:1px solid var(--border);padding:10px;text-align:left;font-size:14px}
+  .ok{color:var(--ok);font-weight:700}
+  .bad{color:var(--bad);font-weight:700}
+  .right{display:flex;gap:8px;align-items:center}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (max-width:560px){
+    .qbody{font-size:18px}
+    header{flex-direction:column;align-items:stretch}
+    .footer{flex-direction:column;align-items:stretch}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="card">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>漢検 実力調査テスト</h1>
+        <div class="sub">1級・準1級・2級・準2級・3〜10級｜ブラウザだけで実行／問題は自由に追加</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="levelSelect" title="級を選択">
+        <option value="">級を選択…</option>
+      </select>
+      <input id="qCount" type="number" min="5" max="50" value="10" title="出題数">
+      <button id="startBtn" class="primary">テスト開始</button>
+      <button id="importBtn" class="ghost">問題をインポート</button>
+      <button id="exportBtn" class="ghost">問題を書き出し</button>
+      <button id="resetBtn" class="icon" title="進捗リセット">進捗⟲</button>
+    </div>
+  </header>
+
+  <section id="intro" class="card grid">
+    <div class="chips">
+      <span class="chip">ランダム出題</span>
+      <span class="chip">即時採点</span>
+      <span class="chip">復習リスト</span>
+      <span class="chip">進捗保存</span>
+      <span class="chip">スマホ対応</span>
+    </div>
+    <p class="muted">※ 本ツールは学習用途のサンプルです。実際の日本漢字能力検定の問題形式を簡略化しています。問題データは自由に追加・差し替え可能です。</p>
+    <div class="levels" id="levelGrid"></div>
+  </section>
+
+  <section id="exam" class="card" hidden>
+    <div class="qhead">
+      <div class="right">
+        <div class="pill" id="lvBadge">—</div>
+        <div class="pill">正答：<span id="scoreNow">0</span></div>
+        <div class="pill">残り：<span id="remainNow">0</span></div>
+      </div>
+      <div class="right">
+        <span class="kbd" title="次へ">Enter</span>
+        <span class="kbd" title="わからない">Space</span>
+      </div>
+    </div>
+    <div class="meter" aria-hidden="true"><div class="bar" id="progressBar"></div></div>
+    <div id="qwrap" class="question" aria-live="polite"></div>
+    <div class="footer">
+      <div class="muted" id="feedback"></div>
+      <div class="right">
+        <button id="skipBtn" class="ghost">わからない</button>
+        <button id="nextBtn" class="primary">次へ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <h2>結果</h2>
+    <div class="grid">
+      <div>級：<strong id="resLevel"></strong>　得点：<strong id="resScore"></strong> / <span id="resTotal"></span>（<span id="resPct"></span>%）</div>
+      <div class="meter"><div class="bar" id="barFinal"></div></div>
+      <details>
+        <summary>復習（誤答・スキップ）</summary>
+        <table class="table" id="reviewTable">
+          <thead><tr><th style="width:3em;">#</th><th>設問</th><th>あなたの回答</th><th>正解</th><th>解説</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+      <div class="right">
+        <button id="retryBtn" class="ghost">同じ級でもう一度</button>
+        <button id="homeBtn" class="primary">選択に戻る</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="fileInput" accept="application/json" class="sr-only" />
+
+<script>
+/* =========================
+   問題データ（サンプル）
+   形式は自由に増やせるよう汎用化
+   type: "mc"（四択） | "typing"（かな入力/漢字入力）
+   fields:
+     - prompt: 質問文（HTML可）
+     - choices: ["A","B","C","D"]  ※ mcのみ
+     - answer: インデックス番号（0〜3）または 文字列（typing）
+     - explain: 解説
+     - accept: 許容解答の配列（typingのとき任意）
+========================= */
+const QUESTION_BANK = {
+  "1級":[
+    {type:"typing", prompt:"【1級｜書き】<br>「<ruby>蹉<rt>サ</rt></ruby><ruby>跌<rt>テツ</rt></ruby>」の語を書き下しなさい（かな可）", answer:"さてつ", accept:["蹉跌","さてつ"], explain:"“蹉跌”はつまずく意。"},
+    {type:"mc", prompt:"【1級｜読み】「侫臣」の読みは？", choices:["ねいしん","れいしん","だいしん","ないしん"], answer:0, explain:"侫（ねい）はおべっかの意。"}
+  ],
+  "準1級":[
+    {type:"mc", prompt:"【準1級｜語選択】最も適切な熟語：<br>物事の筋道が通っている（　）", choices:["<ruby>理<rt>り</rt></ruby>路整然","支離滅裂","意気揚々","換骨奪胎"], answer:0, explain:"文脈に適合するのは理路整然。"},
+    {type:"typing", prompt:"【準1級｜四字熟語】「<ruby>双<rt>そう</rt></ruby><ruby>璧<rt>へき</rt></ruby>」の読み（かな）", answer:"そうへき", accept:["双璧","そうへき"], explain:"二つ並び称される優れたもの。"}
+  ],
+  "2級":[
+    {type:"mc", prompt:"【2級｜読み】「矯正」の読みは？", choices:["きょうせい","きょせい","こうせい","ぎょうせい"], answer:0, explain:"“矯”はた（める）。"},
+    {type:"typing", prompt:"【2級｜書き】「きょくたん」を漢字で", answer:"極端", accept:["極端"], explain:"“極端”が正。"}
+  ],
+  "準2級":[
+    {type:"mc", prompt:"【準2級｜同訓異字】「つつしむ」に当てはまるのは？", choices:["慎む","粛む","戚む","鎮む"], answer:0, explain:"“慎む”が一般。"},
+    {type:"typing", prompt:"【準2級｜書き】「かんたん（容易）」を漢字で", answer:"簡単", accept:["簡単"], explain:"“簡単”。"}
+  ],
+  "3級":[
+    {type:"mc", prompt:"【3級｜部首】「橋」の部首は？", choices:["きへん","さんずい","てへん","ぎょうにんべん"], answer:0, explain:"木に関わる“きへん”。"},
+    {type:"typing", prompt:"【3級｜書き】「ほうふ（豊か）」を漢字で", answer:"豊富", accept:["豊富"], explain:"“豊富”。"}
+  ],
+  "4級":[
+    {type:"mc", prompt:"【4級｜対義語】「拡大」の対義語は？", choices:["縮小","拡張","増大","拡散"], answer:0, explain:"対義は“縮小”。"},
+    {type:"typing", prompt:"【4級｜書き】「せつやく」を漢字で", answer:"節約", accept:["節約"], explain:"“節約”。"}
+  ],
+  "5級":[
+    {type:"mc", prompt:"【5級｜読み】「蒸気」の読みは？", choices:["じょうき","しょうき","じゅうき","そくき"], answer:0, explain:"“蒸気”=じょうき。"},
+    {type:"typing", prompt:"【5級｜書き】「さいこう（一番よい）」を漢字で", answer:"最高", accept:["最高"], explain:"“最高”。"}
+  ],
+  "6級":[
+    {type:"mc", prompt:"【6級｜熟語】「温暖」の反対語は？", choices:["寒冷","酷暑","湿潤","乾燥"], answer:0, explain:"“寒冷”。"},
+    {type:"typing", prompt:"【6級｜書き】「ふかのう」を漢字で", answer:"不可能", accept:["不可能"], explain:"“不可能”。"}
+  ],
+  "7級":[
+    {type:"mc", prompt:"【7級｜送り仮名】正しいのは？「（　）しい天気」", choices:["晴らしい","晴しい","晴れらしい","晴れしい"], answer:3, explain:"“晴れしい”が適。"},
+    {type:"typing", prompt:"【7級｜書き】「しゅっぱつ」を漢字で", answer:"出発", accept:["出発"], explain:"“出発”。"}
+  ],
+  "8級":[
+    {type:"mc", prompt:"【8級｜読み】「光線」の読みは？", choices:["こうせん","こうしん","こせん","こしん"], answer:0, explain:"“光線”=こうせん。"},
+    {type:"typing", prompt:"【8級｜書き】「しぜん」を漢字で", answer:"自然", accept:["自然"], explain:"“自然”。"}
+  ],
+  "9級":[
+    {type:"mc", prompt:"【9級｜部首】「海」の部首は？", choices:["みず","さんずい","にくづき","こざとへん"], answer:1, explain:"“さんずい”。"},
+    {type:"typing", prompt:"【9級｜書き】「あさ」を漢字で（植物）", answer:"朝", accept:["麻","※注意：学年配当によっては“麻”"], explain:"一般的に“朝”と“麻”の区別に注意。"}
+  ],
+  "10級":[
+    {type:"mc", prompt:"【10級｜読み】「山川」の読みは？", choices:["やまかわ","さんせん","やません","やまがわ"], answer:1, explain:"熟語読み“さんせん”。（訓読みは別にあり）"},
+    {type:"typing", prompt:"【10級｜書き】「かぜ」を漢字で（気象）", answer:"風", accept:["風"], explain:"“風”。"}
+  ]
+};
+
+// 表示名一覧と順序
+const LEVELS = ["1級","準1級","2級","準2級","3級","4級","5級","6級","7級","8級","9級","10級"];
+
+// ====== 状態管理 ======
+let state = {
+  level: "",
+  questions: [],
+  cursor: 0,
+  correct: 0,
+  wrongList: [], // {q, your, correct}
+  answered: false
+};
+
+const $ = (sel)=>document.querySelector(sel);
+const $$ = (sel)=>document.querySelectorAll(sel);
+
+// ====== 初期化 ======
+function init(){
+  // レベルボタン
+  const grid = $("#levelGrid");
+  grid.innerHTML = "";
+  LEVELS.forEach(lv=>{
+    const div = document.createElement("button");
+    div.className = "level";
+    div.innerHTML = `<div style="font-size:18px;font-weight:800">${lv}</div><div class="muted" style="font-size:12px">サンプル問題</div>`;
+    div.addEventListener("click", ()=>{
+      setLevel(lv);
+      document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));
+      div.classList.add("active");
+      $("#levelSelect").value = lv;
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    grid.appendChild(div);
+  });
+  // セレクト
+  const sel = $("#levelSelect");
+  LEVELS.forEach(lv=>{
+    const opt = document.createElement("option");
+    opt.value = lv; opt.textContent = lv;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener("change", e=> setLevel(e.target.value));
+
+  $("#startBtn").addEventListener("click", startExam);
+  $("#nextBtn").addEventListener("click", next);
+  $("#skipBtn").addEventListener("click", ()=>submitAnswer(null));
+  $("#retryBtn").addEventListener("click", ()=>{ setTimeout(startExam, 0); });
+  $("#homeBtn").addEventListener("click", goHome);
+  $("#resetBtn").addEventListener("click", resetProgress);
+  $("#exportBtn").addEventListener("click", exportJSON);
+  $("#importBtn").addEventListener("click", ()=>$("#fileInput").click());
+  $("#fileInput").addEventListener("change", importJSON);
+
+  document.addEventListener("keydown", (e)=>{
+    if($("#exam").hidden) return;
+    if(e.key === "Enter"){ e.preventDefault(); next(); }
+    if(e.key === " "){ e.preventDefault(); submitAnswer(null); }
+  });
+
+  // 保存状態の復元（任意）
+  const saved = JSON.parse(localStorage.getItem("kankenProgress") || "{}");
+  if(saved.level){ setLevel(saved.level); $("#levelSelect").value = saved.level; }
+}
+function setLevel(lv){
+  state.level = lv;
+  $("#lvBadge").textContent = lv || "—";
+  localStorage.setItem("kankenProgress", JSON.stringify({level:lv}));
+}
+
+// ====== 出題開始 ======
+function startExam(){
+  if(!state.level){
+    alert("先に級を選択してください。");
+    return;
+  }
+  const count = Math.max(5, Math.min(50, Number($("#qCount").value) || 10));
+  const pool = (QUESTION_BANK[state.level] || []).slice();
+  if(pool.length === 0){ alert("この級の問題が未登録です。インポートで追加できます。"); return; }
+  // ランダムに重複ありで取り出す（少ないデータでも回せる）
+  const qs = [];
+  for(let i=0;i<count;i++){
+    qs.push( clone(pool[Math.floor(Math.random()*pool.length)]) );
+  }
+  state.questions = qs;
+  state.cursor = 0;
+  state.correct = 0;
+  state.wrongList = [];
+  $("#scoreNow").textContent = 0;
+  $("#remainNow").textContent = count;
+  $("#progressBar").style.width = "0%";
+  $("#intro").hidden = true;
+  $("#result").hidden = false; // 一瞬でも高さを確保してから
+  $("#result").hidden = true;
+  $("#exam").hidden = false;
+  renderQuestion();
+}
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+// ====== 1問描画 ======
+function renderQuestion(){
+  state.answered = false;
+  const q = state.questions[state.cursor];
+  $("#feedback").textContent = "";
+  const total = state.questions.length;
+  $("#remainNow").textContent = total - state.cursor;
+  $("#progressBar").style.width = (state.cursor/total*100)+"%";
+
+  const wrap = $("#qwrap");
+  const number = state.cursor+1;
+  let html = `<div class="qtitle">${q.type==="mc"?"四択":"入力"} 問題</div>
+              <div class="qno">Q${number} / ${total}</div>
+              <div class="qbody">${q.prompt}</div>`;
+
+  if(q.type==="mc"){
+    html += `<div class="choices">` +
+      q.choices.map((c,i)=>`
+        <label class="choice">
+          <input type="radio" name="ch" value="${i}">
+          <div>${c}</div>
+        </label>
+      `).join("") + `</div>`;
+  }else{
+    html += `<label>解答（かな・漢字）
+      <input id="typing" type="text" inputmode="kana" autocapitalize="off" autocomplete="off" spellcheck="false"
+        style="width:100%;margin-top:8px;padding:12px;border-radius:8px;border:1px solid var(--border);background:#0a0f1e;color:var(--text)">
+    </label>`;
+  }
+  wrap.innerHTML = html;
+
+  // 選択で即時判定
+  if(q.type==="mc"){
+    $$("#qwrap .choice input").forEach(inp=>{
+      inp.addEventListener("change", ()=> submitAnswer(Number(inp.value)));
+    });
+  }else{
+    $("#typing").focus();
+    $("#typing").addEventListener("keydown", e=>{
+      if(e.key==="Enter"){ submitAnswer( $("#typing").value.trim() ); }
+    });
+  }
+  $("#nextBtn").disabled = false;
+}
+
+// ====== 回答処理 ======
+function submitAnswer(value){
+  if(state.answered) return;
+  const q = state.questions[state.cursor];
+  let correct = false, yourDisp = "", corrDisp = "";
+  if(q.type==="mc"){
+    const idx = typeof value==="number" ? value : -1;
+    correct = (idx === q.answer);
+    yourDisp = idx>=0 ? q.choices[idx] : "—（スキップ）";
+    corrDisp = q.choices[q.answer];
+    // 見た目
+    const items = $$("#qwrap .choice");
+    items.forEach((el,i)=>{
+      el.classList.add(i===q.answer ? "correct" : (i===idx ? "wrong" : ""));
+    });
+  }else{
+    const ans = (typeof value==="string") ? value : "";
+    const norm = normalize(ans);
+    const acceptable = [q.answer].concat(q.accept||[]).map(normalize);
+    correct = acceptable.includes(norm);
+    yourDisp = ans || "—（スキップ）";
+    corrDisp = (q.accept && q.accept[0]) ? q.accept[0] : q.answer;
+  }
+
+  state.answered = true;
+  if(correct){
+    state.correct++;
+    $("#scoreNow").textContent = state.correct;
+    $("#feedback").innerHTML = `<span class="ok">正解！</span> ${q.explain||""}`;
+  }else{
+    $("#feedback").innerHTML = `<span class="bad">不正解</span> ${q.explain||""}`;
+    state.wrongList.push({index: state.cursor+1, prompt:q.prompt, your: yourDisp, correct: corrDisp, explain: q.explain||""});
+  }
+}
+
+function normalize(s){
+  return (s||"").toLowerCase()
+    .replace(/[ー―‐−ｰ]/g,"ー")
+    .replace(/[ \u3000]/g,"")
+    .replace(/[\u3099\u309A]/g,"") // 結合濁点削除
+    .replace(/[ぁ-ん]/g, ch => String.fromCharCode(ch.charCodeAt(0)+0x60)); // ひら→カナ
+}
+
+function next(){
+  if(!state.answered){
+    // 未回答で次に進もうとしたらスキップ扱い
+    submitAnswer(null);
+  }
+  state.cursor++;
+  if(state.cursor >= state.questions.length){
+    finish();
+  }else{
+    renderQuestion();
+  }
+}
+
+function finish(){
+  $("#exam").hidden = true;
+  $("#result").hidden = false;
+  const total = state.questions.length;
+  const pct = Math.round(state.correct/total*100);
+  $("#resLevel").textContent = state.level;
+  $("#resScore").textContent = state.correct;
+  $("#resTotal").textContent = total;
+  $("#resPct").textContent = pct;
+  $("#barFinal").style.width = pct+"%";
+
+  // 復習テーブル
+  const tbody = $("#reviewTable tbody");
+  tbody.innerHTML = "";
+  state.wrongList.forEach((w,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${w.index}</td>
+      <td>${w.prompt}</td>
+      <td class="bad">${escapeHtml(w.your)}</td>
+      <td class="ok">${escapeHtml(w.correct)}</td>
+      <td>${w.explain||""}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function goHome(){
+  $("#result").hidden = true;
+  $("#intro").hidden = false;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetProgress(){
+  localStorage.removeItem("kankenProgress");
+  alert("保存していた級の選択をリセットしました。");
+}
+
+function exportJSON(){
+  const data = JSON.stringify(QUESTION_BANK, null, 2);
+  const blob = new Blob([data], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "kanken_questions.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function importJSON(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const text = await file.text();
+  try{
+    const obj = JSON.parse(text);
+    // 簡易バリデーション
+    Object.keys(obj).forEach(k=>{
+      if(!Array.isArray(obj[k])) throw new Error("配列である必要があります: "+k);
+    });
+    Object.assign(QUESTION_BANK, obj);
+    alert("問題を読み込みました。級の選択から確認できます。");
+    init(); // UI再構築
+  }catch(e){
+    alert("JSONの読み込みに失敗: "+e.message);
+  }finally{
+    evt.target.value = "";
+  }
+}
+
+function escapeHtml(s){
+  const div = document.createElement("div");
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+window.addEventListener("load", init);
+</script>
+</body>
+</html>
